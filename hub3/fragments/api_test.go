@@ -17,6 +17,7 @@ package fragments
 import (
 	"encoding/json"
 	fmt "fmt"
+	"net/url"
 	"os"
 	"reflect"
 	"regexp"
@@ -1059,5 +1060,21 @@ func TestQfExistParsing(t *testing.T) {
 				t.Errorf("SearchLabels = %v, want %v", labels, expected)
 			}
 		})
+	}
+}
+
+// A negative offset made Elasticsearch fail and the API answer 500.
+func TestNewSearchRequestNegativeStart(t *testing.T) {
+	for _, q := range []string{"start=-36&rows=36", "page=0&rows=36", "page=-1&rows=36", "start=-1"} {
+		params, _ := url.ParseQuery(q)
+
+		sr, err := NewSearchRequest("test", params)
+		if err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+
+		if sr.GetStart() != 0 {
+			t.Errorf("%s: start = %d, want 0", q, sr.GetStart())
+		}
 	}
 }

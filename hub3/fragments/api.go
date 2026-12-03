@@ -576,6 +576,11 @@ func NewSearchRequest(orgID string, params url.Values) (*SearchRequest, error) {
 		sr.Start = getCursorFromPage(sr.GetPage(), sr.GetResponseSize())
 	}
 
+	// A negative offset makes Elasticsearch fail; serve the first page instead.
+	if sr.Start < 0 {
+		sr.Start = 0
+	}
+
 	if sr.SearchFields == "" {
 		sr.SearchFields = "full_text"
 	}
